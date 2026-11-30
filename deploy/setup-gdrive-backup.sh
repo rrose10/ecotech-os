@@ -82,6 +82,8 @@ rm -f "$TOKEN_FILE"
 export RCLONE_CONFIG="$CONF"
 rclone mkdir "$REMOTE:$FOLDER"
 mkdir -p "$SRC"
+# the app (www-data) must be able to write the PDFs here
+chmod 777 "$SRC"
 
 # copy (never deletes anything in Drive); only new or changed files are uploaded
 cat > /usr/local/bin/ecotech-gdrive-sync.sh <<SCRIPT
