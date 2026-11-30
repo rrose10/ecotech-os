@@ -193,9 +193,11 @@ class AccountsPdfTest extends TestCase
 
         $this->artisan('reports:monthly --month=10 --year=2026')->assertExitCode(0);
 
-        \Illuminate\Support\Facades\Http::assertSentCount(1);
+        // one text message + the PDFs, all to the connected Super Admin only
         \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), '/sendMessage')
             && $r['chat_id'] == '777' && str_contains($r['text'], 'October 2026'));
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), '/sendDocument'));
+        \Illuminate\Support\Facades\Http::assertNotSent(fn ($r) => in_array((string) ($r['chat_id'] ?? ''), ['888', '-100999'], true));
     }
 
     public function test_report_messages_go_to_the_people_picked_in_settings(): void
@@ -214,7 +216,7 @@ class AccountsPdfTest extends TestCase
 
         $this->artisan('reports:monthly --month=10 --year=2026')->assertExitCode(0);
 
-        \Illuminate\Support\Facades\Http::assertSentCount(1);
-        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r['chat_id'] == '888');
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), '/sendMessage') && $r['chat_id'] == '888');
+        \Illuminate\Support\Facades\Http::assertNotSent(fn ($r) => (string) ($r['chat_id'] ?? '') === '777');
     }
 }
