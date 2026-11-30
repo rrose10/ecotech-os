@@ -67,6 +67,20 @@
         </div>
         @endif
 
+        @if($connectedUsers->isNotEmpty())
+        <div class="rounded border p-4 bg-gray-50">
+            <p class="font-semibold mb-1">Who gets system report messages</p>
+            <p class="text-sm text-gray-600 mb-2">A private Telegram message when the monthly accounts PDFs are saved (or fail). Never posted in the group. If nobody is ticked, every connected Super Admin gets it.</p>
+            <input type="hidden" name="report_users_shown" value="1">
+            @foreach($connectedUsers as $cu)
+                <label class="flex items-center gap-2 py-1">
+                    <input type="checkbox" name="report_users[]" value="{{ $cu->id }}" @checked(in_array($cu->id, $reportUserIds))>
+                    <span>{{ $cu->name }} <span class="text-gray-500 text-sm">({{ $cu->email }}, {{ $cu->role }})</span></span>
+                </label>
+            @endforeach
+        </div>
+        @endif
+
         <button class="bg-green-600 hover:bg-green-700 text-white px-6 py-3 rounded">Save settings</button>
     </form>
 

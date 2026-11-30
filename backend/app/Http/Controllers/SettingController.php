@@ -24,7 +24,10 @@ class SettingController extends Controller
         $telegramGroup = Telegram::groupChatId();
         $groupCode = Telegram::configured() ? Telegram::groupCode() : null;
 
-        return view('settings.edit', compact('values', 'currentIp', 'telegramBot', 'telegramGroup', 'groupCode'));
+        $connectedUsers = \App\Models\User::whereNotNull('telegram_chat_id')->orderBy('name')->get(['id', 'name', 'email', 'role']);
+        $reportUserIds = Telegram::reportUserIds();
+
+        return view('settings.edit', compact('values', 'currentIp', 'telegramBot', 'telegramGroup', 'groupCode', 'connectedUsers', 'reportUserIds'));
     }
 
     public function update(Request $request)
@@ -60,6 +63,13 @@ class SettingController extends Controller
         }
 
         unset($data['telegram_bot_token']);
+
+        // Who gets the system report messages (only when the list was shown on the form)
+        if ($request->boolean('report_users_shown')) {
+            $ids = \App\Models\User::whereIn('id', (array) $request->input('report_users', []))
+                ->whereNotNull('telegram_chat_id')->pluck('id')->implode(',');
+            Setting::put(Telegram::REPORT_USERS, $ids);
+        }
 
         // Store the cleaned list, one entry per line
         $data[OfficeNetwork::SETTING] = implode("\n", OfficeNetwork::parse($data[OfficeNetwork::SETTING] ?? ''));

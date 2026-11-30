@@ -121,4 +121,31 @@ class Telegram
             }
         }
     }
+
+    public const REPORT_USERS = 'telegram_report_user_ids';
+
+    /** User ids picked in Settings to receive system reports (empty = every connected Super Admin). */
+    public static function reportUserIds(): array
+    {
+        return collect(explode(',', (string) Setting::get(self::REPORT_USERS)))
+            ->map(fn ($v) => (int) trim($v))->filter()->values()->all();
+    }
+
+    /**
+     * Private message for system reports such as the monthly accounts PDFs (never the group).
+     * Goes to the people picked in Settings; if nobody is picked, to every Super Admin who connected Telegram.
+     */
+    public static function notifyOwners(string $text): void
+    {
+        if (!self::configured()) {
+            return;
+        }
+
+        $ids = self::reportUserIds();
+
+        \App\Models\User::whereNotNull('telegram_chat_id')
+            ->when($ids, fn ($q) => $q->whereIn('id', $ids), fn ($q) => $q->where('role', 'super_admin'))
+            ->get()
+            ->each(fn ($u) => self::send($u->telegram_chat_id, $text));
+    }
 }
