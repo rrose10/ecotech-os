@@ -14,9 +14,23 @@ copy_to() {
   dest="\$1/ecotech-backups"
   mkdir -p "\$dest"
   cp -u "\$SRC"/*.sql "\$SRC"/*.tar.gz "\$dest/" 2>/dev/null || true
-  # monthly accounts PDFs
-  mkdir -p "\$dest/reports"
-  cp -u "\$SRC"/reports/*.pdf "\$dest/reports/" 2>/dev/null || true
+  # accounts PDFs, one folder per month: reports/November 2026/, reports/Yearly/, reports/All Time/
+  for f in "\$SRC"/reports/*.pdf; do
+    [ -f "\$f" ] || continue
+    b=\$(basename "\$f")
+    case "\$b" in
+      accounts-[0-9][0-9][0-9][0-9]-[0-9][0-9].pdf)
+        y=\${b#accounts-}; y=\${y%%-*}
+        m=\${b#accounts-????-}; m=\${m%.pdf}
+        sub=\$(LC_ALL=C date -d "\$y-\$m-01" "+%B %Y" 2>/dev/null) || sub="\$y-\$m" ;;
+      accounts-year-*.pdf) sub="Yearly" ;;
+      *) sub="All Time" ;;
+    esac
+    mkdir -p "\$dest/reports/\$sub"
+    cp -u "\$f" "\$dest/reports/\$sub/" 2>/dev/null || true
+  done
+  # remove the old flat copies (they now live inside the folders)
+  rm -f "\$dest"/reports/*.pdf 2>/dev/null || true
   # keep the 60 newest copies per destination (database dumps and upload archives separately)
   ls -1t "\$dest"/*.sql 2>/dev/null | tail -n +61 | while read f; do rm -f "\$f"; done
   ls -1t "\$dest"/*.tar.gz 2>/dev/null | tail -n +61 | while read f; do rm -f "\$f"; done
