@@ -14,23 +14,31 @@ copy_to() {
   dest="\$1/ecotech-backups"
   mkdir -p "\$dest"
   cp -u "\$SRC"/*.sql "\$SRC"/*.tar.gz "\$dest/" 2>/dev/null || true
-  # accounts PDFs, one folder per month: reports/November 2026/, reports/Yearly/, reports/All Time/
-  for f in "\$SRC"/reports/*.pdf; do
+  # accounts PDFs: one folder per month (e.g. "November 2026") holding 3 files:
+  # that month's PDF, that year's PDF and the all-time PDF. The year and all-time files
+  # are refreshed only in the newest month folder; older month folders keep their snapshot.
+  R="\$SRC/reports"
+  LATEST=\$(ls -1 "\$R"/accounts-[0-9][0-9][0-9][0-9]-[0-9][0-9].pdf 2>/dev/null | tail -n 1)
+  for f in "\$R"/accounts-[0-9][0-9][0-9][0-9]-[0-9][0-9].pdf; do
     [ -f "\$f" ] || continue
     b=\$(basename "\$f")
-    case "\$b" in
-      accounts-[0-9][0-9][0-9][0-9]-[0-9][0-9].pdf)
-        y=\${b#accounts-}; y=\${y%%-*}
-        m=\${b#accounts-????-}; m=\${m%.pdf}
-        sub=\$(LC_ALL=C date -d "\$y-\$m-01" "+%B %Y" 2>/dev/null) || sub="\$y-\$m" ;;
-      accounts-year-*.pdf) sub="Yearly" ;;
-      *) sub="All Time" ;;
-    esac
+    y=\${b#accounts-}; y=\${y%%-*}
+    m=\${b#accounts-????-}; m=\${m%.pdf}
+    sub=\$(LC_ALL=C date -d "\$y-\$m-01" "+%B %Y" 2>/dev/null) || sub="\$y-\$m"
     mkdir -p "\$dest/reports/\$sub"
     cp -u "\$f" "\$dest/reports/\$sub/" 2>/dev/null || true
+    for extra in "\$R/accounts-year-\$y.pdf" "\$R/accounts-all-time.pdf"; do
+      [ -f "\$extra" ] || continue
+      if [ "\$f" = "\$LATEST" ]; then
+        cp -u "\$extra" "\$dest/reports/\$sub/" 2>/dev/null || true
+      else
+        cp -n "\$extra" "\$dest/reports/\$sub/" 2>/dev/null || true
+      fi
+    done
   done
-  # remove the old flat copies (they now live inside the folders)
+  # remove the old flat copies and the old Yearly / All Time folders
   rm -f "\$dest"/reports/*.pdf 2>/dev/null || true
+  rm -rf "\$dest/reports/Yearly" "\$dest/reports/All Time" 2>/dev/null || true
   # keep the 60 newest copies per destination (database dumps and upload archives separately)
   ls -1t "\$dest"/*.sql 2>/dev/null | tail -n +61 | while read f; do rm -f "\$f"; done
   ls -1t "\$dest"/*.tar.gz 2>/dev/null | tail -n +61 | while read f; do rm -f "\$f"; done
