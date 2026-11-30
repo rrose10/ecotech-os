@@ -15,7 +15,7 @@ class SaveMonthlyAccounts extends Command
     public function handle(): int
     {
         try {
-            $result = $this->run();
+            $result = $this->saveReports();
         } catch (\Throwable $e) {
             report($e);
             Telegram::notifyOwners("❌ মাসিক হিসাবের PDF সেভ হয়নি।\n❌ Monthly accounts PDF was NOT saved.\n" . mb_substr($e->getMessage(), 0, 300));
@@ -27,7 +27,7 @@ class SaveMonthlyAccounts extends Command
         return $result;
     }
 
-    private function run(): int
+    private function saveReports(): int
     {
         if ($this->option('all')) {
             $this->info('Saved ' . AccountsReport::saveAll() . ' monthly PDF file(s).');
