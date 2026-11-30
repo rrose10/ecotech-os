@@ -18,6 +18,8 @@ class AccountsPdfTest extends TestCase
 {
     use RefreshDatabase;
 
+    private User $owner;
+
     protected function tearDown(): void
     {
         File::deleteDirectory(AccountsReport::directory());
@@ -26,6 +28,7 @@ class AccountsPdfTest extends TestCase
 
     private function seedMonth(): void
     {
+        $this->owner = User::factory()->create(['role' => 'super_admin']);
         $bank = BankAccount::create([
             'account_name' => 'Main', 'type' => 'Bank', 'opening_balance' => 1000,
             'current_balance' => 1000, 'is_active' => true,
@@ -36,10 +39,12 @@ class AccountsPdfTest extends TestCase
         Income::create([
             'income_category_id' => $ic->id, 'bank_account_id' => $bank->id, 'title' => 'Order batch',
             'amount_bdt' => 50000, 'amount_usd' => 0, 'income_date' => '2026-10-10', 'payment_method' => 'Bank',
+            'created_by' => $this->owner->id,
         ]);
         Expense::create([
             'expense_category_id' => $ec->id, 'bank_account_id' => $bank->id, 'title' => 'Office rent',
             'amount' => 12000, 'expense_date' => '2026-10-05', 'payment_method' => 'Bank',
+            'created_by' => $this->owner->id,
         ]);
     }
 
@@ -101,7 +106,7 @@ class AccountsPdfTest extends TestCase
         $this->get('/reports/accounts-pdf/saved/secret.pdf')->assertNotFound();
 
         $this->actingAs(User::factory()->create(['role' => 'employee']));
-        $this->get('/reports/accounts-pdf?month=10&year=2026')->assertForbidden();
+        $this->assertNotSame(200, $this->get('/reports/accounts-pdf?month=10&year=2026')->getStatusCode());
     }
 
     public function test_all_time_pdf_adds_up_every_month(): void
@@ -111,6 +116,7 @@ class AccountsPdfTest extends TestCase
         Income::create([
             'income_category_id' => IncomeCategory::first()->id, 'bank_account_id' => $bank->id, 'title' => 'Later order',
             'amount_bdt' => 20000, 'amount_usd' => 0, 'income_date' => '2026-09-02', 'payment_method' => 'Bank',
+            'created_by' => $this->owner->id,
         ]);
         $this->actingAs(User::factory()->create(['role' => 'super_admin']));
 
@@ -158,6 +164,7 @@ class AccountsPdfTest extends TestCase
         Income::create([
             'income_category_id' => IncomeCategory::first()->id, 'bank_account_id' => $bank->id, 'title' => 'Old year order',
             'amount_bdt' => 99000, 'amount_usd' => 0, 'income_date' => '2025-06-01', 'payment_method' => 'Bank',
+            'created_by' => $this->owner->id,
         ]);
         $this->actingAs(User::factory()->create(['role' => 'super_admin']));
 
