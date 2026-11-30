@@ -65,6 +65,38 @@ class Telegram
         }
     }
 
+    /** Send a file (for example a PDF) to a chat. */
+    public static function sendDocument(string|int $chatId, string $path, ?string $caption = null): bool
+    {
+        $token = self::token();
+        self::$lastError = null;
+
+        if (!$token || !is_file($path)) {
+            return false;
+        }
+
+        try {
+            $response = Http::timeout(60)->attach('document', file_get_contents($path), basename($path))
+                ->post("https://api.telegram.org/bot{$token}/sendDocument", array_filter([
+                    'chat_id' => $chatId,
+                    'caption' => $caption,
+                ]));
+
+            if ($response->successful() && $response->json('ok')) {
+                return true;
+            }
+
+            self::$lastError = 'Telegram answered ' . $response->status() . ': ' . ($response->json('description') ?? 'no details');
+
+            return false;
+        } catch (\Throwable $e) {
+            self::$lastError = 'Could not send the file (' . class_basename($e) . ')';
+            report($e);
+
+            return false;
+        }
+    }
+
     public static function send(string|int $chatId, string $text): bool
     {
         return self::call('sendMessage', ['chat_id' => $chatId, 'text' => $text]) !== null;
@@ -147,5 +179,24 @@ class Telegram
             ->when($ids, fn ($q) => $q->whereIn('id', $ids), fn ($q) => $q->where('role', 'super_admin'))
             ->get()
             ->each(fn ($u) => self::send($u->telegram_chat_id, $text));
+    }
+
+    /** Same people as notifyOwners(), but sends files (PDFs) instead of text. */
+    public static function notifyOwnersFiles(array $paths, ?string $caption = null): void
+    {
+        if (!self::configured()) {
+            return;
+        }
+
+        $ids = self::reportUserIds();
+
+        \App\Models\User::whereNotNull('telegram_chat_id')
+            ->when($ids, fn ($q) => $q->whereIn('id', $ids), fn ($q) => $q->where('role', 'super_admin'))
+            ->get()
+            ->each(function ($u) use ($paths, $caption) {
+                foreach ($paths as $i => $path) {
+                    self::sendDocument($u->telegram_chat_id, $path, $i === 0 ? $caption : null);
+                }
+            });
     }
 }

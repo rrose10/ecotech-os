@@ -63,6 +63,14 @@ class SaveMonthlyAccounts extends Command
         $label = \Carbon\Carbon::create($year, $month, 1)->format('F Y');
         Telegram::notifyOwners("✅ {$label} এর হিসাবের PDF সেভ হয়েছে (মাসিক, বার্ষিক, all-time)।\n✅ {$label} accounts PDFs saved (month, year, all-time).");
 
+        // Also send the PDFs themselves (month, year, all-time) so they sit in the chat
+        $files = array_values(array_filter([
+            $dir . '/' . AccountsReport::fileName($month, $year),
+            $dir . '/' . AccountsReport::yearFileName($year),
+            $dir . '/' . AccountsReport::ALL_TIME_FILE,
+        ], 'is_file'));
+        Telegram::notifyOwnersFiles($files, "📄 {$label}");
+
         return self::SUCCESS;
     }
 }
