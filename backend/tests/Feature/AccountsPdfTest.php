@@ -197,4 +197,24 @@ class AccountsPdfTest extends TestCase
         \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), '/sendMessage')
             && $r['chat_id'] == '777' && str_contains($r['text'], 'October 2026'));
     }
+
+    public function test_report_messages_go_to_the_people_picked_in_settings(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(['api.telegram.org/*' => \Illuminate\Support\Facades\Http::response(['ok' => true, 'result' => []])]);
+        \App\Models\Setting::flush();
+        \App\Models\Setting::put(\App\Support\Telegram::TOKEN, 'TOKEN123');
+
+        $this->seedMonth();
+        $this->owner->forceFill(['telegram_chat_id' => '777'])->save();
+        $picked = User::factory()->create(['role' => 'employee', 'telegram_chat_id' => '888']);
+
+        $this->actingAs($this->owner)->put('/settings', [
+            'company_name' => 'EcoTech', 'report_users_shown' => 1, 'report_users' => [$picked->id],
+        ])->assertSessionHasNoErrors();
+
+        $this->artisan('reports:monthly --month=10 --year=2026')->assertExitCode(0);
+
+        \Illuminate\Support\Facades\Http::assertSentCount(1);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => $r['chat_id'] == '888');
+    }
 }
