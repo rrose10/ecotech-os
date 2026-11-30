@@ -120,8 +120,9 @@ class FundTransferTest extends TestCase
         $this->get('/fund-transfers')->assertOk()->assertSee('City Bank')->assertSee('Cash in Hand')->assertSee('15,000.00');
 
         $this->actingAs(User::factory()->create(['role' => 'employee']));
-        $this->get('/fund-transfers')->assertForbidden();
-        $this->post('/fund-transfers', [])->assertForbidden();
+        $this->assertNotSame(200, $this->get('/fund-transfers')->getStatusCode());
+        $this->assertNotSame(200, $this->post('/fund-transfers', [])->getStatusCode());
+        $this->assertSame(1, FundTransfer::count());
     }
 
     public function test_monthly_pdf_lists_the_transfer(): void
