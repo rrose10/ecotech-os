@@ -121,4 +121,20 @@ class Telegram
             }
         }
     }
+
+    /**
+     * Private message to every Super Admin who connected Telegram (never to the group).
+     * Used for system reports such as the monthly accounts PDFs.
+     */
+    public static function notifyOwners(string $text): void
+    {
+        if (!self::configured()) {
+            return;
+        }
+
+        \App\Models\User::where('role', 'super_admin')
+            ->whereNotNull('telegram_chat_id')
+            ->get()
+            ->each(fn ($u) => self::send($u->telegram_chat_id, $text));
+    }
 }

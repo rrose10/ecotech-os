@@ -178,4 +178,23 @@ class AccountsPdfTest extends TestCase
         $this->get('/reports')->assertOk()->assertSee('Year 2026');
         $this->get('/reports/accounts-pdf/saved/accounts-year-2026.pdf')->assertOk();
     }
+
+    public function test_monthly_save_tells_super_admins_privately_not_the_group(): void
+    {
+        \Illuminate\Support\Facades\Http::fake(['api.telegram.org/*' => \Illuminate\Support\Facades\Http::response(['ok' => true, 'result' => []])]);
+        \App\Models\Setting::flush();
+        \App\Models\Setting::put(\App\Support\Telegram::TOKEN, 'TOKEN123');
+        \App\Models\Setting::put(\App\Support\Telegram::GROUP, '-100999');
+
+        $this->seedMonth();
+        $this->owner->forceFill(['telegram_chat_id' => '777'])->save();
+        User::factory()->create(['role' => 'super_admin']);                       // not connected: gets nothing
+        User::factory()->create(['role' => 'employee', 'telegram_chat_id' => '888']);   // team member: gets nothing
+
+        $this->artisan('reports:monthly --month=10 --year=2026')->assertExitCode(0);
+
+        \Illuminate\Support\Facades\Http::assertSentCount(1);
+        \Illuminate\Support\Facades\Http::assertSent(fn ($r) => str_contains($r->url(), '/sendMessage')
+            && $r['chat_id'] == '777' && str_contains($r['text'], 'October 2026'));
+    }
 }

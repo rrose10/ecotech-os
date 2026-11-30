@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Support\AccountsReport;
+use App\Support\Telegram;
 use Illuminate\Console\Command;
 
 class SaveMonthlyAccounts extends Command
@@ -12,6 +13,21 @@ class SaveMonthlyAccounts extends Command
     protected $description = 'Save accounts PDFs: last month, any missing older month, and the all-time one (storage/app/backups/reports)';
 
     public function handle(): int
+    {
+        try {
+            $result = $this->run();
+        } catch (\Throwable $e) {
+            report($e);
+            Telegram::notifyOwners("❌ মাসিক হিসাবের PDF সেভ হয়নি।\n❌ Monthly accounts PDF was NOT saved.\n" . mb_substr($e->getMessage(), 0, 300));
+            $this->error($e->getMessage());
+
+            return self::FAILURE;
+        }
+
+        return $result;
+    }
+
+    private function run(): int
     {
         if ($this->option('all')) {
             $this->info('Saved ' . AccountsReport::saveAll() . ' monthly PDF file(s).');
@@ -23,7 +39,8 @@ class SaveMonthlyAccounts extends Command
         $month = (int) ($this->option('month') ?: $last->month);
         $year  = (int) ($this->option('year') ?: $last->year);
 
-        $this->info('Saved ' . AccountsReport::save($month, $year));
+        $path = AccountsReport::save($month, $year);
+        $this->info('Saved ' . $path);
 
         // Any older month that has no PDF yet (first run creates the whole history)
         $filled = AccountsReport::saveAll(false);
@@ -34,6 +51,17 @@ class SaveMonthlyAccounts extends Command
 
         // Always refresh the all-time PDF
         $this->info('Saved ' . AccountsReport::saveAllTime());
+
+        // Make sure the files really exist before telling anyone it worked
+        $dir = AccountsReport::directory();
+        foreach ([AccountsReport::fileName($month, $year), AccountsReport::ALL_TIME_FILE] as $name) {
+            if (!is_file($dir . '/' . $name) || filesize($dir . '/' . $name) === 0) {
+                throw new \RuntimeException("File missing or empty: {$name}");
+            }
+        }
+
+        $label = \Carbon\Carbon::create($year, $month, 1)->format('F Y');
+        Telegram::notifyOwners("✅ {$label} এর হিসাবের PDF সেভ হয়েছে (মাসিক, বার্ষিক, all-time)।\n✅ {$label} accounts PDFs saved (month, year, all-time).");
 
         return self::SUCCESS;
     }
