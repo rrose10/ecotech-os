@@ -1,5 +1,5 @@
 @if(isset($paymentAlerts) && $paymentAlerts->isNotEmpty())
-    <div class="rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-red-50 p-5 text-slate-800">
+    <div class="eco-alert rounded-2xl border border-amber-300 bg-gradient-to-r from-amber-50 to-red-50 p-5 text-slate-800">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 class="text-lg font-bold">🔔 Payments to make</h2>
             <a href="{{ route('payment-reminders.index') }}" class="text-sm font-semibold text-blue-700 hover:underline">See all</a>
