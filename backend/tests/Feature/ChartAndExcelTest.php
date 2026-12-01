@@ -18,7 +18,7 @@ class ChartAndExcelTest extends TestCase
 
         $this->get('/dashboard')->assertOk()
             ->assertSee('Income vs expense')
-            ->assertSee('No income or expense recorded in the last 6 months.');
+            ->assertSee('No income or expense recorded in this period');
     }
 
     public function test_excel_exports_download_as_xlsx(): void

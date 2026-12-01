@@ -225,12 +225,12 @@ class DashboardController extends Controller
 
         $income = Income::whereDate('income_date', '>=', $start)->whereDate('income_date', '<=', $end)
             ->get(['income_date', 'amount_bdt'])
-            ->groupBy(fn ($i) => $i->income_date->format('Y-m-d'))
+            ->groupBy(fn ($i) => Carbon::parse($i->income_date)->format('Y-m-d'))
             ->map(fn ($g) => (float) $g->sum('amount_bdt'));
 
         $expense = Expense::whereDate('expense_date', '>=', $start)->whereDate('expense_date', '<=', $end)
             ->get(['expense_date', 'amount'])
-            ->groupBy(fn ($e) => $e->expense_date->format('Y-m-d'))
+            ->groupBy(fn ($e) => Carbon::parse($e->expense_date)->format('Y-m-d'))
             ->map(fn ($g) => (float) $g->sum('amount'));
 
         $rows = [];
@@ -257,12 +257,12 @@ class DashboardController extends Controller
 
         $income = Income::whereDate('income_date', '>=', $start)->whereDate('income_date', '<=', $end)
             ->get(['income_date', 'amount_bdt'])
-            ->groupBy(fn ($i) => $i->income_date->format('Y-m'))
+            ->groupBy(fn ($i) => Carbon::parse($i->income_date)->format('Y-m'))
             ->map(fn ($g) => (float) $g->sum('amount_bdt'));
 
         $expense = Expense::whereDate('expense_date', '>=', $start)->whereDate('expense_date', '<=', $end)
             ->get(['expense_date', 'amount'])
-            ->groupBy(fn ($e) => $e->expense_date->format('Y-m'))
+            ->groupBy(fn ($e) => Carbon::parse($e->expense_date)->format('Y-m'))
             ->map(fn ($g) => (float) $g->sum('amount'));
 
         $rows = [];
