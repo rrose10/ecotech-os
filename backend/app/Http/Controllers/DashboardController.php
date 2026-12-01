@@ -166,8 +166,11 @@ class DashboardController extends Controller
 
         $paymentAlerts = PaymentReminder::needingAttention();
 
+        $financeCharts = $this->financeCharts();
+
         return view('dashboard', compact(
             'paymentAlerts',
+            'financeCharts',
             'employees',
             'departments',
             'presentToday',
@@ -196,20 +199,69 @@ class DashboardController extends Controller
     }
 
     /**
-     * Income (BDT) and expense per month for the last $months months, oldest first.
+     * The three views of the "Income vs expense" card:
+     * this month by day, the last 6 months, and this year by month.
+     *
+     * @return array<string, array{title: string, rows: array}>
+     */
+    private function financeCharts(): array
+    {
+        return [
+            'month' => ['title' => 'Monthly', 'sub' => now()->format('F Y') . ' (by day)', 'rows' => $this->dailyChart()],
+            'six'   => ['title' => '6 months', 'sub' => 'Last 6 months', 'rows' => $this->monthlyChart(6)],
+            'year'  => ['title' => 'Yearly', 'sub' => now()->format('Y') . ' (by month)', 'rows' => $this->monthlyChart(12, today()->startOfYear())],
+        ];
+    }
+
+    /**
+     * Income (BDT) and expense for every day of the current month.
+     *
+     * @return array<int, array{label: string, income: float, expense: float}>
+     */
+    private function dailyChart(): array
+    {
+        $start = today()->startOfMonth();
+        $end = today()->endOfMonth();
+
+        $income = Income::whereDate('income_date', '>=', $start)->whereDate('income_date', '<=', $end)
+            ->get(['income_date', 'amount_bdt'])
+            ->groupBy(fn ($i) => $i->income_date->format('Y-m-d'))
+            ->map(fn ($g) => (float) $g->sum('amount_bdt'));
+
+        $expense = Expense::whereDate('expense_date', '>=', $start)->whereDate('expense_date', '<=', $end)
+            ->get(['expense_date', 'amount'])
+            ->groupBy(fn ($e) => $e->expense_date->format('Y-m-d'))
+            ->map(fn ($g) => (float) $g->sum('amount'));
+
+        $rows = [];
+
+        for ($day = $start->copy(); $day->lte($end); $day->addDay()) {
+            $key = $day->format('Y-m-d');
+            $rows[] = ['label' => $day->format('j'), 'income' => (float) ($income[$key] ?? 0), 'expense' => (float) ($expense[$key] ?? 0)];
+        }
+
+        return $rows;
+    }
+
+    /**
+     * Income (BDT) and expense per month for $months months, oldest first.
+     * Starts $months-1 months ago unless $start is given.
      * Grouped in PHP so it behaves the same on SQLite and MariaDB.
      *
      * @return array<int, array{label: string, income: float, expense: float}>
      */
-    private function monthlyChart(int $months): array
+    private function monthlyChart(int $months, ?Carbon $start = null): array
     {
-        $start = today()->startOfMonth()->subMonthsNoOverflow($months - 1);
+        $start = $start ?? today()->startOfMonth()->subMonthsNoOverflow($months - 1);
+        $end = $start->copy()->addMonthsNoOverflow($months)->subDay();
 
-        $income = Income::whereDate('income_date', '>=', $start)->get(['income_date', 'amount_bdt'])
+        $income = Income::whereDate('income_date', '>=', $start)->whereDate('income_date', '<=', $end)
+            ->get(['income_date', 'amount_bdt'])
             ->groupBy(fn ($i) => $i->income_date->format('Y-m'))
             ->map(fn ($g) => (float) $g->sum('amount_bdt'));
 
-        $expense = Expense::whereDate('expense_date', '>=', $start)->get(['expense_date', 'amount'])
+        $expense = Expense::whereDate('expense_date', '>=', $start)->whereDate('expense_date', '<=', $end)
+            ->get(['expense_date', 'amount'])
             ->groupBy(fn ($e) => $e->expense_date->format('Y-m'))
             ->map(fn ($g) => (float) $g->sum('amount'));
 
