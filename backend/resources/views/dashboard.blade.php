@@ -11,82 +11,51 @@
 
     @include('partials.payment-alerts')
 
-    <!-- Stats Cards -->
-<!-- Finance Summary -->
-<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+    <!-- Finance Summary -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
 
-    <div class="rounded-xl bg-white shadow-lg p-6 border-l-4 border-red-500">
-        <p class="text-gray-500 text-sm">Today's Expense</p>
+        <x-kpi label="Today's Expense" icon="down" tone="red">
+            <p class="eco-kpi-value">৳{{ number_format($todayExpense, 2) }}</p>
+        </x-kpi>
 
-        <h3 class="mt-2 text-3xl font-bold text-red-600">
-            ৳{{ number_format($todayExpense, 2) }}
-        </h3>
+        <x-kpi label="This Month Expense" icon="down" tone="orange">
+            <p class="eco-kpi-value">৳{{ number_format($thisMonthExpense, 2) }}</p>
+        </x-kpi>
+
+        <x-kpi label="Today's Income" icon="up" tone="green">
+            <p class="eco-kpi-value">৳{{ number_format($todayIncomeBDT, 2) }}</p>
+            <p class="eco-kpi-sub">${{ number_format($todayIncomeUSD, 2) }}</p>
+        </x-kpi>
+
+        <x-kpi label="This Month Income" icon="up" tone="blue">
+            <p class="eco-kpi-value">৳{{ number_format($thisMonthIncomeBDT, 2) }}</p>
+            <p class="eco-kpi-sub">${{ number_format($thisMonthIncomeUSD, 2) }}</p>
+        </x-kpi>
+
     </div>
 
-    <div class="rounded-xl bg-white shadow-lg p-6 border-l-4 border-orange-500">
-        <p class="text-gray-500 text-sm">This Month Expense</p>
-
-        <h3 class="mt-2 text-3xl font-bold text-orange-600">
-            ৳{{ number_format($thisMonthExpense, 2) }}
-        </h3>
-    </div>
-
-    <div class="rounded-xl bg-white shadow-lg p-6 border-l-4 border-green-500">
-        <p class="text-gray-500 text-sm">Today's Income</p>
-
-        <div class="mt-3 space-y-1">
-            <p class="text-2xl font-bold text-green-600">
-                ৳{{ number_format($todayIncomeBDT, 2) }}
-            </p>
-
-            <p class="text-xl font-semibold text-emerald-600">
-                ${{ number_format($todayIncomeUSD, 2) }}
-            </p>
-        </div>
-    </div>
-
-    <div class="rounded-xl bg-white shadow-lg p-6 border-l-4 border-blue-500">
-        <p class="text-gray-500 text-sm">This Month Income</p>
-
-        <div class="mt-3 space-y-1">
-            <p class="text-2xl font-bold text-blue-600">
-                ৳{{ number_format($thisMonthIncomeBDT, 2) }}
-            </p>
-
-            <p class="text-xl font-semibold text-indigo-600">
-                ${{ number_format($thisMonthIncomeUSD, 2) }}
-            </p>
-        </div>
-    </div>
-
-</div>
-
+    <!-- Team numbers -->
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6">
 
-        <div class="rounded-xl bg-blue-600 text-white shadow-lg p-6">
-            <h3 class="text-lg font-semibold">👥 Team</h3>
-            <p class="mt-4 text-5xl font-bold">{{ $employees }}</p>
-        </div>
+        <x-kpi solid label="Team" icon="users" tone="blue">
+            <p class="eco-kpi-big">{{ $employees }}</p>
+        </x-kpi>
 
-        <div class="rounded-xl bg-green-600 text-white shadow-lg p-6">
-            <h3 class="text-lg font-semibold">🏢 Departments</h3>
-            <p class="mt-4 text-5xl font-bold">{{ $departments }}</p>
-        </div>
+        <x-kpi solid label="Departments" icon="building" tone="green">
+            <p class="eco-kpi-big">{{ $departments }}</p>
+        </x-kpi>
 
-        <div class="rounded-xl bg-emerald-600 text-white shadow-lg p-6">
-            <h3 class="text-lg font-semibold">🟢 Present Today</h3>
-            <p class="mt-4 text-5xl font-bold">{{ $presentToday }}</p>
-        </div>
+        <x-kpi solid label="Present Today" icon="check" tone="emerald">
+            <p class="eco-kpi-big">{{ $presentToday }}</p>
+        </x-kpi>
 
-        <div class="rounded-xl bg-red-600 text-white shadow-lg p-6">
-            <h3 class="text-lg font-semibold">🔴 Absent Today</h3>
-            <p class="mt-4 text-5xl font-bold">{{ $absentToday }}</p>
-        </div>
+        <x-kpi solid label="Absent Today" icon="cross" tone="red">
+            <p class="eco-kpi-big">{{ $absentToday }}</p>
+        </x-kpi>
 
-        <div class="rounded-xl bg-amber-500 text-white shadow-lg p-6">
-            <h3 class="text-lg font-semibold">📅 Pending Leaves</h3>
-            <p class="mt-4 text-5xl font-bold">{{ $pendingLeaves }}</p>
-        </div>
+        <x-kpi solid label="Pending Leaves" icon="calendar" tone="amber">
+            <p class="eco-kpi-big">{{ $pendingLeaves }}</p>
+        </x-kpi>
 
     </div>
 
