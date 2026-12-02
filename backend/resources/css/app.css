@@ -2062,3 +2062,27 @@ html.dark .eco .eco-kpi--solid::before { background: var(--kpi); }
 @media (prefers-reduced-motion: reduce) {
     .eco-kpi:hover { transform: none; }
 }
+
+/* ---------- Dashboard polish ---------- */
+.eco-card-title { display: flex; align-items: center; gap: 0.6rem; }
+.eco-card-title > svg { color: var(--lagoon-2); }
+html.dark .eco .eco-card-title > svg { color: var(--jade); }
+
+/* sidebar: a short green bar marks the current page */
+.eco-nav-link[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    left: -0.6rem;
+    top: 22%;
+    bottom: 22%;
+    width: 4px;
+    border-radius: 4px;
+    background: var(--jade);
+    box-shadow: 0 0 10px rgba(52, 211, 163, 0.65);
+}
+
+/* dark mode: softer row lines in dashboard lists */
+html.dark .eco .divide-y > :not(:last-child),
+html.dark .eco .border-b.px-6 {
+    border-color: rgba(255, 255, 255, 0.08);
+}

@@ -66,8 +66,9 @@
         <div class="rounded-xl bg-white shadow-lg">
 
             <div class="border-b px-6 py-4">
-                <h2 class="text-xl font-bold">
-                    👥 Recent Team Members
+                <h2 class="eco-card-title text-xl font-bold">
+                    <x-icon name="users" />
+                    <span>Recent Team Members</span>
                 </h2>
             </div>
 
@@ -111,8 +112,9 @@
         <div class="rounded-xl bg-white shadow-lg">
 
             <div class="border-b px-6 py-4">
-                <h2 class="text-xl font-bold">
-                    📝 Pending Leave Requests
+                <h2 class="eco-card-title text-xl font-bold">
+                    <x-icon name="note" />
+                    <span>Pending Leave Requests</span>
                 </h2>
             </div>
 
@@ -161,8 +163,9 @@
         <div class="rounded-xl bg-white shadow-lg">
 
             <div class="border-b px-6 py-4">
-                <h2 class="text-xl font-bold">
-                    🎂 Upcoming Birthdays
+                <h2 class="eco-card-title text-xl font-bold">
+                    <x-icon name="gift" />
+                    <span>Upcoming Birthdays</span>
                 </h2>
             </div>
 
@@ -206,8 +209,9 @@
         <div class="rounded-xl bg-white shadow-lg">
 
             <div class="border-b px-6 py-4">
-                <h2 class="text-xl font-bold">
-                    ⚡ Quick Actions
+                <h2 class="eco-card-title text-xl font-bold">
+                    <x-icon name="bolt" />
+                    <span>Quick Actions</span>
                 </h2>
             </div>
 
@@ -215,25 +219,25 @@
 
                 <a href="{{ route('employees.create') }}"
                     class="rounded-lg bg-blue-600 p-4 text-center font-semibold text-white hover:bg-blue-700 transition">
-                    👥<br>
+                    <x-icon name="users" class="mx-auto mb-1 h-6 w-6" /><br>
                     Add Team Member
                 </a>
 
                 <a href="{{ route('departments.create') }}"
                     class="rounded-lg bg-green-600 p-4 text-center font-semibold text-white hover:bg-green-700 transition">
-                    🏢<br>
+                    <x-icon name="building" class="mx-auto mb-1 h-6 w-6" /><br>
                     Add Department
                 </a>
 
                 <a href="{{ route('attendances.create') }}"
                     class="rounded-lg bg-purple-600 p-4 text-center font-semibold text-white hover:bg-purple-700 transition">
-                    🕒<br>
+                    <x-icon name="clock" class="mx-auto mb-1 h-6 w-6" /><br>
                     Attendance
                 </a>
 
                 <a href="{{ route('leaves.create') }}"
                     class="rounded-lg bg-amber-500 p-4 text-center font-semibold text-white hover:bg-amber-600 transition">
-                    📝<br>
+                    <x-icon name="note" class="mx-auto mb-1 h-6 w-6" /><br>
                     Apply Leave
                 </a>
 
