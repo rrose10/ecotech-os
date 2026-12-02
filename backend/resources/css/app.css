@@ -1974,3 +1974,91 @@ html.dark .eco .bg-yellow-50 { background-color: rgba(245, 158, 11, 0.12) !impor
 html.dark .eco .bg-red-50 { background-color: rgba(239, 68, 68, 0.12) !important; }
 html.dark .eco .bg-green-50 { background-color: rgba(34, 197, 94, 0.12) !important; }
 html.dark .eco .bg-blue-50 { background-color: rgba(59, 130, 246, 0.12) !important; }
+
+/* ---------- KPI tiles (dashboard) ---------- */
+/* Same colours as before; adds an icon chip, a coloured top rule,
+   tabular numerals and a small hover lift. */
+.eco-kpi {
+    --kpi: #2563eb;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.eco-kpi--red     { --kpi: #dc2626; }
+.eco-kpi--orange  { --kpi: #ea580c; }
+.eco-kpi--green   { --kpi: #16a34a; }
+.eco-kpi--blue    { --kpi: #2563eb; }
+.eco-kpi--emerald { --kpi: #059669; }
+.eco-kpi--amber   { --kpi: #d97706; }
+
+.eco-kpi:hover { transform: translateY(-2px); }
+
+.eco-kpi-head { display: flex; align-items: center; gap: 0.75rem; }
+
+.eco-kpi-icon {
+    display: inline-flex;
+    height: 2.5rem;
+    width: 2.5rem;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.75rem;
+    color: var(--kpi);
+    background: color-mix(in srgb, var(--kpi) 14%, transparent);
+}
+
+.eco-kpi-label { font-size: 0.875rem; font-weight: 600; color: var(--muted); }
+
+.eco-kpi-body { margin-top: 1rem; }
+
+.eco-kpi-value,
+.eco-kpi-big {
+    font-variant-numeric: tabular-nums;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    color: var(--kpi);
+}
+.eco-kpi-value { font-size: 1.75rem; }
+.eco-kpi-big   { font-size: 3rem; }
+.eco-kpi-sub {
+    margin-top: 0.25rem;
+    font-variant-numeric: tabular-nums;
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+/* thin rule along the top edge, in the tile colour */
+.eco-kpi::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--kpi);
+    opacity: 0.9;
+}
+
+/* solid (team numbers) variant: coloured tile, white text */
+.eco-kpi--solid { background: var(--kpi); color: #fff; }
+.eco-kpi--solid::before { background: rgba(255, 255, 255, 0.35); }
+.eco-kpi--solid .eco-kpi-icon { color: #fff; background: rgba(255, 255, 255, 0.2); }
+.eco-kpi--solid .eco-kpi-label { color: rgba(255, 255, 255, 0.9); }
+.eco-kpi--solid .eco-kpi-big { color: #fff; }
+
+html.dark .eco .eco-kpi--red     { --kpi: #f87171; }
+html.dark .eco .eco-kpi--orange  { --kpi: #fb923c; }
+html.dark .eco .eco-kpi--green   { --kpi: #4ade80; }
+html.dark .eco .eco-kpi--blue    { --kpi: #60a5fa; }
+html.dark .eco .eco-kpi--emerald { --kpi: #34d399; }
+html.dark .eco .eco-kpi--amber   { --kpi: #fbbf24; }
+/* in dark mode the solid tiles keep a deep shade of their colour */
+html.dark .eco .eco-kpi--solid { background: color-mix(in srgb, var(--kpi) 28%, #0d1f22); }
+html.dark .eco .eco-kpi--solid .eco-kpi-big { color: var(--kpi); }
+html.dark .eco .eco-kpi--solid .eco-kpi-label { color: rgba(255, 255, 255, 0.85); }
+html.dark .eco .eco-kpi--solid .eco-kpi-icon { color: var(--kpi); background: color-mix(in srgb, var(--kpi) 18%, transparent); }
+html.dark .eco .eco-kpi--solid::before { background: var(--kpi); }
+
+@media (prefers-reduced-motion: reduce) {
+    .eco-kpi:hover { transform: none; }
+}
