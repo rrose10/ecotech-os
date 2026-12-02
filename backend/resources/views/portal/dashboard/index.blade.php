@@ -62,7 +62,7 @@
 
             <div class="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/20 backdrop-blur">
 
-                💡
+                <x-icon name="bulb" class="h-8 w-8" />
 
             </div>
 
@@ -322,44 +322,19 @@
 
     <div class="grid md:grid-cols-3 gap-6">
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-6">
-            <p class="text-slate-500 text-sm">
-                {{ __("Present This Month") }}
-            </p>
-
-            <h2 class="text-3xl font-bold text-green-600 mt-2">
-                {{ $attendanceSummary?->present_days ?? 0 }}
-                Days
-            </h2>
-        </div>
+        <x-kpi :label="__('Present This Month')" icon="check" tone="green">
+            <p class="eco-kpi-value">{{ $attendanceSummary?->present_days ?? 0 }} <span class="text-lg font-semibold">{{ __("Days") }}</span></p>
+        </x-kpi>
 
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-6">
-
-            <p class="text-slate-500 text-sm">
-                {{ __("Late This Month") }}
-            </p>
-
-            <h2 class="text-3xl font-bold text-orange-500 mt-2">
-                {{ $attendanceSummary?->late_days ?? 0 }}
-                Days
-            </h2>
-
-        </div>
+        <x-kpi :label="__('Late This Month')" icon="clock" tone="orange">
+            <p class="eco-kpi-value">{{ $attendanceSummary?->late_days ?? 0 }} <span class="text-lg font-semibold">{{ __("Days") }}</span></p>
+        </x-kpi>
 
 
-        <div class="bg-white rounded-2xl border border-slate-200 p-6">
-
-            <p class="text-slate-500 text-sm">
-                {{ __("Absent This Month") }}
-            </p>
-
-            <h2 class="text-3xl font-bold text-red-600 mt-2">
-                {{ $attendanceSummary?->absent_days ?? 0 }}
-                Days
-            </h2>
-
-        </div>
+        <x-kpi :label="__('Absent This Month')" icon="cross" tone="red">
+            <p class="eco-kpi-value">{{ $attendanceSummary?->absent_days ?? 0 }} <span class="text-lg font-semibold">{{ __("Days") }}</span></p>
+        </x-kpi>
 
     </div>
 
@@ -415,9 +390,7 @@
 
             <div>
 
-                <h2 class="text-xl font-bold text-slate-900">
-                    {{ __("📢 Team Notices") }}
-                </h2>
+                <h2 class="eco-card-title text-xl font-bold text-slate-900"><x-icon name="megaphone" /><span>{{ __("Team Notices") }}</span></h2>
 
                 <p class="text-sm text-slate-500 mt-1">
                     {{ __("Stay updated with the latest announcements.") }}
@@ -503,7 +476,7 @@
     <div class="bg-white rounded-2xl border border-slate-200 p-6">
 
         <div class="mb-6">
-            <h2 class="text-xl font-bold text-slate-900">{{ __("🎂 Upcoming Birthdays") }}</h2>
+            <h2 class="eco-card-title text-xl font-bold text-slate-900"><x-icon name="gift" /><span>{{ __("Upcoming Birthdays") }}</span></h2>
             <p class="text-sm text-slate-500 mt-1">{{ __("Celebrate with your teammates.") }}</p>
         </div>
 
@@ -539,9 +512,7 @@
 
             <div class="mb-6">
 
-                <h2 class="text-xl font-bold text-slate-900">
-                    {{ __("🏖 My Leave Balance") }}
-                </h2>
+                <h2 class="eco-card-title text-xl font-bold text-slate-900"><x-icon name="calendar" /><span>{{ __("My Leave Balance") }}</span></h2>
 
                 <p class="text-sm text-slate-500 mt-1">
                     {{ __("Current year leave summary") }}
