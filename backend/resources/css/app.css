@@ -2086,3 +2086,41 @@ html.dark .eco .divide-y > :not(:last-child),
 html.dark .eco .border-b.px-6 {
     border-color: rgba(255, 255, 255, 0.08);
 }
+
+/* ---------- List tables polish (all pages) ---------- */
+/* accent line under the header row */
+.eco thead th {
+    border-bottom: 2px solid color-mix(in srgb, var(--lagoon-2) 45%, transparent);
+}
+
+/* very light zebra so long lists are easier to follow across a row */
+.eco tbody tr:nth-child(even) {
+    background: rgba(13, 43, 44, 0.025);
+}
+
+/* hovered row: green marker on its left edge */
+.eco tbody tr:hover td:first-child {
+    box-shadow: inset 3px 0 0 var(--jade);
+}
+
+/* amounts and dates line up in columns */
+.eco td, .eco th { font-variant-numeric: tabular-nums; }
+
+/* search and filter boxes above lists: clear focus */
+.eco form input[type="text"]:focus,
+.eco form input[type="search"]:focus,
+.eco form select:focus {
+    outline: none;
+    border-color: var(--lagoon-2);
+    box-shadow: 0 0 0 3px rgba(52, 211, 163, 0.28);
+}
+
+html.dark .eco thead th {
+    border-bottom-color: rgba(52, 211, 163, 0.4);
+}
+html.dark .eco tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.03);
+}
+html.dark .eco tbody tr:hover {
+    background: rgba(52, 211, 163, 0.1);
+}
