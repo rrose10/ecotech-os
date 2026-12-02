@@ -118,6 +118,11 @@
                         @hasSection('page_title')@yield('page_title')@elseif(View::hasSection('title'))@yield('title')@else Dashboard @endif
                     </h2>
                     <p class="hidden text-sm text-gray-500 sm:block">
+                        @if(request()->routeIs('dashboard'))
+                            @php $h = (int) now()->format('G'); @endphp
+                            {{ $h < 12 ? 'Good morning' : ($h < 18 ? 'Good afternoon' : 'Good evening') }}, {{ \Illuminate\Support\Str::before(Auth::user()->name, ' ') }}
+                            <span class="mx-1">&middot;</span>
+                        @endif
                         {{ now()->format('l, d F Y') }}
                     </p>
                 </div>
