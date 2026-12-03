@@ -108,3 +108,32 @@
         timer = setTimeout(() => root.classList.remove('is-scrolling'), 160);
     }, { passive: true });
 })();
+
+
+// Slow machine? Measure frame times while scrolling and, if choppy, switch the animated
+// background off for good on this device (still looks the same, just still).
+(() => {
+    const root = document.documentElement;
+    if (root.classList.contains('eco-lite')) return;
+    let last = 0, total = 0, n = 0, running = false, done = false;
+    const tick = (t) => {
+        if (last) { total += t - last; n++; }
+        last = t;
+        if (n >= 40) {
+            done = true;
+            if (total / n > 24) {          // slower than ~40 frames per second
+                root.classList.add('eco-lite');
+                try { localStorage.setItem('ecoLite', '1'); } catch (e) {}
+            }
+            return;
+        }
+        if (running) requestAnimationFrame(tick);
+    };
+    let idle = null;
+    window.addEventListener('scroll', () => {
+        if (done) return;
+        if (!running) { running = true; last = 0; requestAnimationFrame(tick); }
+        clearTimeout(idle);
+        idle = setTimeout(() => { running = false; }, 200);
+    }, { passive: true });
+})();

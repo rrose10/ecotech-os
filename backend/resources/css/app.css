@@ -2160,3 +2160,29 @@ html.is-scrolling .eco-bg::before,
 html.is-scrolling .eco-bg::after {
     animation-play-state: paused !important;
 }
+
+
+/* ---------- Light mode glass, without the expensive live blur ---------- */
+/* Translucent card with a bright top edge and a soft coloured shadow, so it still
+   reads as frosted glass over the colourful background. */
+html:not(.dark) .eco .bg-white {
+    background-color: rgba(255, 255, 255, 0.5) !important;
+    background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.75) 0%, rgba(255, 255, 255, 0.18) 100%);
+    border: 1px solid rgba(255, 255, 255, 0.95);
+    box-shadow:
+        0 1px 0 rgba(255, 255, 255, 1) inset,
+        0 -1px 0 rgba(120, 140, 200, 0.08) inset,
+        0 14px 34px -18px rgba(60, 80, 170, 0.38);
+}
+
+/* ---------- Lite mode (switched on automatically on slow machines) ---------- */
+html.eco-lite .eco-ic,
+html.eco-lite .eco-orb,
+html.eco-lite .eco-net,
+html.eco-lite .eco-layer { display: none !important; }
+html.eco-lite body.eco::before,
+html.eco-lite body.eco::after { animation: none !important; }
+html.eco-lite .eco-sidebar,
+html.eco-lite .eco-topbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html.eco-lite .eco *,
+html.eco-lite .eco-drawer { animation-duration: 0.01ms !important; }
