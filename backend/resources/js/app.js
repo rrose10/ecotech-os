@@ -96,3 +96,15 @@
         });
     }, { passive: true });
 })();
+
+
+// Freeze the animated background while the page scrolls (keeps scrolling smooth)
+(() => {
+    const root = document.documentElement;
+    let timer = null;
+    window.addEventListener('scroll', () => {
+        root.classList.add('is-scrolling');
+        clearTimeout(timer);
+        timer = setTimeout(() => root.classList.remove('is-scrolling'), 160);
+    }, { passive: true });
+})();
