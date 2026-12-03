@@ -1,13 +1,17 @@
 <script>
     try {
-        if (localStorage.getItem('ecoTheme') === 'dark') {
+        // Dark is the default. 'ecoTheme2' = the person's own choice, made with the toggle button.
+        if (localStorage.getItem('ecoTheme2') !== 'light') {
             document.documentElement.classList.add('dark');
+        }
+        if (localStorage.getItem('ecoLite') === '1') {
+            document.documentElement.classList.add('eco-lite');
         }
     } catch (e) {}
     document.addEventListener('click', function (e) {
         if (!e.target.closest('[data-theme-toggle]')) return;
         var dark = document.documentElement.classList.toggle('dark');
-        try { localStorage.setItem('ecoTheme', dark ? 'dark' : 'light'); } catch (err) {}
+        try { localStorage.setItem('ecoTheme2', dark ? 'dark' : 'light'); } catch (err) {}
     });
 </script>
 
