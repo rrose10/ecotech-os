@@ -42,7 +42,8 @@ class IdCardTest extends TestCase
             ->assertSee('Rafi Ahmed')
             ->assertSee('EMP900')
             ->assertSee('Designer')
-            ->assertSee('A+');
+            ->assertSee('A+')
+            ->assertSee('the.ecotech.designers@gmail.com');
     }
 
     public function test_sheet_has_every_active_member_and_skips_inactive(): void

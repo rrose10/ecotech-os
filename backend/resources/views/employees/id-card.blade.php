@@ -129,8 +129,7 @@
             <div class="grow"></div>
             <div class="sign">Authorized signature</div>
             <p class="return">If found, please return to<br><b>{{ $company['name'] }}</b>
-                @if($company['phone'])<br>{{ $company['phone'] }}@endif
-                @if($company['email'])<br>{{ $company['email'] }}@endif
+                <br>{{ $company['email'] }}
             </p>
         </div>
 
