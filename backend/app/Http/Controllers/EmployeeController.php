@@ -353,8 +353,8 @@ class EmployeeController extends Controller
     {
         return [
             'name' => \App\Models\Setting::get('company_name', 'EcoTech'),
-            'phone' => \App\Models\Setting::get('company_phone', ''),
-            'email' => \App\Models\Setting::get('company_email', ''),
+            // Cards carry the office email only, no phone number.
+            'email' => 'the.ecotech.designers@gmail.com',
         ];
     }
 }
