@@ -319,4 +319,42 @@ class EmployeeController extends Controller
 
         return Storage::disk('local')->response($employee->nid_file);
     }
+
+    /**
+     * Printable ID card (front + back) for one team member.
+     */
+    public function idCard(Employee $employee)
+    {
+        $employee->load('department');
+
+        return view('employees.id-card', [
+            'employees' => collect([$employee]),
+            'company' => $this->idCardCompany(),
+        ]);
+    }
+
+    /**
+     * Print sheet with the ID cards of every active team member.
+     */
+    public function idCards()
+    {
+        $employees = Employee::with('department')
+            ->where('status', true)
+            ->orderBy('name')
+            ->get();
+
+        return view('employees.id-card', [
+            'employees' => $employees,
+            'company' => $this->idCardCompany(),
+        ]);
+    }
+
+    private function idCardCompany(): array
+    {
+        return [
+            'name' => \App\Models\Setting::get('company_name', 'EcoTech'),
+            'phone' => \App\Models\Setting::get('company_phone', ''),
+            'email' => \App\Models\Setting::get('company_email', ''),
+        ];
+    }
 }

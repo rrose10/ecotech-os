@@ -38,6 +38,11 @@
 
             </form>
 
+            <a href="{{ route('employees.id-cards') }}" target="_blank"
+               class="rounded-lg bg-teal-600 px-5 py-2 text-center font-medium text-white hover:bg-teal-700">
+                Print ID cards
+            </a>
+
             <a href="{{ route('employees.create') }}"
                class="rounded-lg bg-green-600 px-5 py-2 text-center font-medium text-white hover:bg-green-700">
                 + Add Team Member

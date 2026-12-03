@@ -127,6 +127,12 @@ Route::middleware(['auth', 'role:super_admin,admin,hr'])->group(function () {
     |--------------------------------------------------------------------------
     */
 
+    // ID cards (generated from the team member profile). Must come before the resource routes.
+    Route::get('employees/id-cards', [EmployeeController::class, 'idCards'])
+        ->name('employees.id-cards');
+    Route::get('employees/{employee}/id-card', [EmployeeController::class, 'idCard'])
+        ->name('employees.id-card');
+
     Route::resource(
         'employees',
         EmployeeController::class
