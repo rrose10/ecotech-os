@@ -2124,3 +2124,39 @@ html.dark .eco tbody tr:nth-child(even) {
 html.dark .eco tbody tr:hover {
     background: rgba(52, 211, 163, 0.1);
 }
+
+/* ---------- Scroll performance ---------- */
+/* Every card used to blur whatever was behind it (28px + saturate) while the
+   background icons, orbs and grid were animating, so each frame re-blurred the
+   whole screen. Cards keep their translucent glass colour; only the live blur
+   is dropped. The sidebar and top bar keep a light blur (they are small). */
+.eco .bg-white,
+.eco input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="submit"]):not([type="button"]),
+.eco select,
+.eco textarea {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+.eco .bg-white { background-color: var(--glass-strong) !important; }
+html.dark .eco .bg-white { background-color: var(--glass) !important; }
+
+.eco-sidebar,
+.eco-topbar {
+    -webkit-backdrop-filter: blur(10px) !important;
+    backdrop-filter: blur(10px) !important;
+}
+
+/* the grid used to move by animating background-position, which repaints every frame */
+.eco-bg::before,
+.eco-bg::after { animation: none !important; }
+body.eco::before, body.eco::after { animation: none !important; }
+
+/* floating icons and orbs move on the GPU only */
+.eco-ic, .eco-orb { will-change: transform; }
+
+/* while the page is scrolling, freeze the background motion */
+html.is-scrolling .eco-bg *,
+html.is-scrolling .eco-bg::before,
+html.is-scrolling .eco-bg::after {
+    animation-play-state: paused !important;
+}
