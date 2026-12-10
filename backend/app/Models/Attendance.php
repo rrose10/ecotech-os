@@ -195,4 +195,87 @@ class Attendance extends Model
     {
         return intdiv($minutes, 60) . 'h ' . str_pad((string) ($minutes % 60), 2, '0', STR_PAD_LEFT) . 'm';
     }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Weekly off day + absent days
+    |--------------------------------------------------------------------------
+    | The Friday night shift (Friday 7:00 PM -> Saturday 6:00 AM) is the weekly
+    | off day. Attendance dates are shift start dates, so an attendance date
+    | that falls on a Friday is an off day: never absent, not expected to work.
+    */
+
+    public static function isOffDay(Carbon $shiftDate): bool
+    {
+        return $shiftDate->dayOfWeek === Carbon::FRIDAY;
+    }
+
+    /**
+     * Absent shifts of one team member between two shift dates.
+     *
+     * A shift counts as absent when it is finished, is not a weekly off day,
+     * has no attendance record and is not covered by an approved leave
+     * (a record saved with the status "Absent" counts too).
+     * Counting starts at the member's first attendance record and never
+     * before the joining date, so days from before the system was used
+     * are not shown as absences.
+     */
+    public static function absentDays(Employee $employee, Carbon $from, Carbon $to): int
+    {
+        $lastFinished = self::shiftDateFor()->subDay();   // today's shift is still running or not started
+        $to = $to->copy()->startOfDay();
+        if ($to->gt($lastFinished)) {
+            $to = $lastFinished;
+        }
+
+        $first = static::where('employee_id', $employee->id)->min('attendance_date');
+        if (!$first) {
+            return 0;
+        }
+
+        $start = $from->copy()->startOfDay();
+        $firstDate = Carbon::parse($first)->startOfDay();
+        if ($start->lt($firstDate)) {
+            $start = $firstDate;
+        }
+        if ($employee->joining_date && $start->lt($employee->joining_date->copy()->startOfDay())) {
+            $start = $employee->joining_date->copy()->startOfDay();
+        }
+        if ($start->gt($to)) {
+            return 0;
+        }
+
+        $status = static::where('employee_id', $employee->id)
+            ->whereBetween('attendance_date', [$start->toDateString(), $to->toDateString()])
+            ->pluck('status', 'attendance_date')
+            ->mapWithKeys(fn ($v, $k) => [Carbon::parse($k)->toDateString() => $v]);
+
+        $leaves = Leave::where('employee_id', $employee->id)
+            ->where('status', 'Approved')
+            ->whereDate('from_date', '<=', $to->toDateString())
+            ->whereDate('to_date', '>=', $start->toDateString())
+            ->get(['from_date', 'to_date']);
+
+        $absent = 0;
+        for ($d = $start->copy(); $d->lte($to); $d->addDay()) {
+            if (self::isOffDay($d)) {
+                continue;
+            }
+            $key = $d->toDateString();
+
+            if ($status->has($key)) {
+                if ($status[$key] === 'Absent') {
+                    $absent++;
+                }
+                continue;
+            }
+
+            $onLeave = $leaves->contains(fn ($l) => $d->betweenIncluded($l->from_date->copy()->startOfDay(), $l->to_date->copy()->startOfDay()));
+            if (!$onLeave) {
+                $absent++;
+            }
+        }
+
+        return $absent;
+    }
 }

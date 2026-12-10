@@ -334,6 +334,7 @@
 
         <x-kpi :label="__('Absent This Month')" icon="cross" tone="red">
             <p class="eco-kpi-value">{{ $attendanceSummary?->absent_days ?? 0 }} <span class="text-lg font-semibold">{{ __("Days") }}</span></p>
+            <p class="eco-kpi-sub !text-xs">{{ __("Weekly off: Friday 7 PM to Saturday 6 AM") }}</p>
         </x-kpi>
 
     </div>

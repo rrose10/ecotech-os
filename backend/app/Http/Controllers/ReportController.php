@@ -113,14 +113,16 @@ class ReportController extends Controller
             ->get()
             ->groupBy('employee_id');
 
-        $rows = Employee::orderBy('name')->get()->map(function ($employee) use ($records) {
+        $periodStart = \Carbon\Carbon::create($year, $month, 1)->startOfMonth();
+
+        $rows = Employee::orderBy('name')->get()->map(function ($employee) use ($records, $periodStart) {
             $r = $records->get($employee->id, collect());
 
             return [
                 'employee' => $employee,
                 'present' => $r->where('status', 'Present')->count(),
                 'late' => $r->where('status', 'Late')->count(),
-                'absent' => $r->where('status', 'Absent')->count(),
+                'absent' => Attendance::absentDays($employee, $periodStart, $periodStart->copy()->endOfMonth()),
                 'leave' => $r->where('status', 'Leave')->count(),
                 'hours' => round($r->sum('working_minutes') / 60, 1),
             ];
