@@ -53,7 +53,7 @@ class DashboardController extends Controller
             $attendanceSummary = (object) [
                 'present_days' => (int) ($monthly->present_days ?? 0),
                 'late_days'    => (int) ($monthly->late_days ?? 0),
-                'absent_days'  => (int) ($monthly->absent_days ?? 0),
+                'absent_days'  => Attendance::absentDays($employee, now()->startOfMonth(), now()->endOfMonth()),
             ];
 
 
@@ -76,7 +76,7 @@ class DashboardController extends Controller
                 'label'        => $prev->format('F Y'),
                 'present_days' => (int) ($last->present_days ?? 0),
                 'late_days'    => (int) ($last->late_days ?? 0),
-                'absent_days'  => (int) ($last->absent_days ?? 0),
+                'absent_days'  => Attendance::absentDays($employee, $prev->copy()->startOfMonth(), $prev->copy()->endOfMonth()),
                 'work_hours'   => round(((int) ($last->work_minutes ?? 0)) / 60, 1),
                 'late_minutes' => (int) ($last->late_minutes ?? 0),
             ];
