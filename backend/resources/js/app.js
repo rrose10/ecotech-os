@@ -137,3 +137,29 @@
         idle = setTimeout(() => { running = false; }, 200);
     }, { passive: true });
 })();
+
+
+// Keep the session and the form tokens fresh while a page stays open (night shift = many hours)
+(() => {
+    const meta = document.querySelector('meta[name="csrf-token"]');
+    if (!meta || !document.querySelector('form')) return;
+
+    const refresh = async () => {
+        try {
+            const res = await fetch('/keep-alive', {
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            if (!res.ok) return;                       // logged out: the next click will go to the login page
+            const { token } = await res.json();
+            if (!token) return;
+            meta.setAttribute('content', token);
+            document.querySelectorAll('input[name="_token"]').forEach((i) => { i.value = token; });
+        } catch (e) { /* offline for a moment: try again next time */ }
+    };
+
+    setInterval(refresh, 10 * 60 * 1000);              // every 10 minutes
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) refresh();               // tab opened again after a long time
+    });
+})();

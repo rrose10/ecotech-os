@@ -29,6 +29,16 @@ return Application::configure(basePath: dirname(__DIR__))
 
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // "419 Page Expired" (session or form token ran out): go back with a clear message
+        // instead of a blank error page. If the session is gone, the login page opens.
+        $exceptions->respond(function (\Symfony\Component\HttpFoundation\Response $response, \Throwable $e, Request $request) {
+            if ($response->getStatusCode() === 419 && !$request->expectsJson()) {
+                return back()->with('error', 'Your page was open for a long time and expired. Please try again.');
+            }
+
+            return $response;
+        });
+
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*'),
         );

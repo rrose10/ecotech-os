@@ -32,7 +32,10 @@ return [
     |
     */
 
-    'lifetime' => (int) env('SESSION_LIFETIME', 120),
+    // 24 hours. The team keeps the portal open all night (7 PM - 6 AM shift), and the page
+    // is also kept alive by a small background ping, so a form never meets an expired session.
+    // ECO_SESSION_MINUTES is used (not SESSION_LIFETIME) so the old 120 in existing .env files cannot cut it short.
+    'lifetime' => (int) env('ECO_SESSION_MINUTES', 1440),
 
     'expire_on_close' => env('SESSION_EXPIRE_ON_CLOSE', false),
 
