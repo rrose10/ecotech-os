@@ -48,6 +48,11 @@ Route::post('/locale/{locale}', [\App\Http\Controllers\LocaleController::class, 
 
 Route::middleware(['auth'])->group(function () {
 
+    // Called quietly by the page every few minutes: keeps the session alive and hands back a fresh form token.
+    Route::get('/keep-alive', fn () => response()->json(['token' => csrf_token()]))
+        ->name('keep-alive');
+
+
     // Main Dashboard
 
     Route::get('/dashboard',
