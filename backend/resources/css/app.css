@@ -2186,3 +2186,12 @@ html.eco-lite .eco-sidebar,
 html.eco-lite .eco-topbar { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html.eco-lite .eco *,
 html.eco-lite .eco-drawer { animation-duration: 0.01ms !important; }
+
+/* ---------- Birthday / anniversary banner in dark mode ---------- */
+/* it is a light pastel banner; in dark mode the global light text made it unreadable */
+html.dark .eco .eco-celebrate {
+    background: linear-gradient(90deg, rgba(236, 72, 153, 0.22), rgba(245, 158, 11, 0.18)) !important;
+    border-color: rgba(244, 114, 182, 0.45);
+    color: #fde8f3;
+}
+html.dark .eco .eco-celebrate p { color: #fde8f3; }
