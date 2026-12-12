@@ -3,7 +3,7 @@
 @endphp
 
 @if($celebrations['birthdays']->isNotEmpty() || $celebrations['anniversaries']->isNotEmpty())
-    <div class="rounded-2xl border border-pink-200 bg-gradient-to-r from-pink-50 to-amber-50 p-5 text-slate-800">
+    <div class="eco-celebrate rounded-2xl border border-pink-200 bg-gradient-to-r from-pink-50 to-amber-50 p-5 text-slate-800">
         <div class="space-y-3">
             @foreach($celebrations['birthdays'] as $person)
                 <div class="flex items-center gap-3">
